@@ -373,13 +373,13 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
         isBackgroundPositionDirty = false
     }
 
-    private fun getBackgroundCoords(backgroundMode: BackgroundMode, backgroundWidth: Int, backgroundHeight: Int): Array<Float> {
+    private fun getBackgroundCoords(backgroundMode: BackgroundMode, backgroundWidth: Int, backgroundHeight: Int): FloatArray {
         val backgroundAspectRatio = backgroundWidth / backgroundHeight.toFloat()
         val screenAspectRatio = width / height
 
         return when (backgroundMode) {
             BackgroundMode.STRETCH -> {
-                arrayOf(
+                floatArrayOf(
                     -1f, -1f,
                     -1f, 1f,
                     1f, 1f,
@@ -392,7 +392,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 if (screenAspectRatio > backgroundAspectRatio) {
                     val scaleFactor = width / backgroundWidth
                     val relativeBackgroundWidth = height / (backgroundHeight * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -(relativeBackgroundWidth / 2f), -1f,
                         -(relativeBackgroundWidth / 2f), 1f,
                         relativeBackgroundWidth / 2f, 1f,
@@ -403,7 +403,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 } else {
                     val scaleFactor = height / backgroundHeight
                     val relativeBackgroundHeight = width / (backgroundWidth * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -1f, -(relativeBackgroundHeight / 2f),
                         -1f, relativeBackgroundHeight / 2f,
                         1f, relativeBackgroundHeight / 2f,
@@ -417,7 +417,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 if (screenAspectRatio > backgroundAspectRatio) {
                     val scaleFactor = width / backgroundWidth
                     val relativeBackgroundWidth = height / (backgroundHeight * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -1f, -1f,
                         -1f, 1f,
                         -1 + relativeBackgroundWidth, 1f,
@@ -428,7 +428,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 } else {
                     val scaleFactor = height / backgroundHeight
                     val relativeBackgroundHeight = width / (backgroundWidth * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -1f, -(relativeBackgroundHeight / 2f),
                         -1f, relativeBackgroundHeight / 2f,
                         1f, relativeBackgroundHeight / 2f,
@@ -442,7 +442,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 if (screenAspectRatio > backgroundAspectRatio) {
                     val scaleFactor = width / backgroundWidth
                     val relativeBackgroundWidth = height / (backgroundHeight * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         1f - relativeBackgroundWidth, -1f,
                         1f - relativeBackgroundWidth, 1f,
                         1f, 1f,
@@ -453,7 +453,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 } else {
                     val scaleFactor = height / backgroundHeight
                     val relativeBackgroundHeight = width / (backgroundWidth * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -1f, -(relativeBackgroundHeight / 2f),
                         -1f, relativeBackgroundHeight / 2f,
                         1f, relativeBackgroundHeight / 2f,
@@ -467,7 +467,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 if (screenAspectRatio > backgroundAspectRatio) {
                     val scaleFactor = width / backgroundWidth
                     val relativeBackgroundWidth = height / (backgroundHeight * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -(relativeBackgroundWidth / 2f), -1f,
                         -(relativeBackgroundWidth / 2f), 1f,
                         relativeBackgroundWidth / 2f, 1f,
@@ -478,7 +478,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 } else {
                     val scaleFactor = height / backgroundHeight
                     val relativeBackgroundHeight = width / (backgroundWidth * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -1f, 1f - relativeBackgroundHeight,
                         -1f, 1f,
                         1f, 1f,
@@ -492,7 +492,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 if (screenAspectRatio > backgroundAspectRatio) {
                     val scaleFactor = width / backgroundWidth
                     val relativeBackgroundWidth = height / (backgroundHeight * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -(relativeBackgroundWidth / 2f), -1f,
                         -(relativeBackgroundWidth / 2f), 1f,
                         relativeBackgroundWidth / 2f, 1f,
@@ -503,7 +503,7 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
                 } else {
                     val scaleFactor = height / backgroundHeight
                     val relativeBackgroundHeight = width / (backgroundWidth * scaleFactor) * 2f
-                    arrayOf(
+                    floatArrayOf(
                         -1f, -1f,
                         -1f, -1f + relativeBackgroundHeight,
                         1f, -1f + relativeBackgroundHeight,

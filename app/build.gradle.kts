@@ -37,9 +37,24 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags("-std=c++17 -Wno-write-strings")
+                // CMAKE_*_FLAGS_RELEASE only kicks in for Release/RelWithDebInfo
+                // configs. Debug builds keep -O0/-g via NDK defaults.
+                arguments(
+                    "-DCMAKE_C_FLAGS_RELEASE=-O3 -flto=thin -fdata-sections -ffunction-sections",
+                    "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -flto=thin -fdata-sections -ffunction-sections",
+                    "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=-flto=thin -Wl,--icf=safe -Wl,--gc-sections",
+                    "-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=-flto=thin -Wl,--icf=safe -Wl,--gc-sections",
+                )
             }
         }
         vectorDrawables.useSupportLibrary = true
+    }
+    bundle {
+        // App Bundle delivery splits the universal package into per-ABI APKs,
+        // cutting Play Store install size by ~50% on 64-bit-only devices.
+        abi {
+            enableSplit = true
+        }
     }
     buildFeatures {
         viewBinding = true

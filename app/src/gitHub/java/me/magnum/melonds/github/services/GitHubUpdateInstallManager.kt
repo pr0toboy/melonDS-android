@@ -35,10 +35,13 @@ class GitHubUpdateInstallManager(private val context: Context) : UpdateInstallMa
 
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // ACTION_DOWNLOAD_COMPLETE is a protected system broadcast, so only
+            // the OS can dispatch it. RECEIVER_NOT_EXPORTED is what we actually
+            // want — receiving from the system doesn't require export.
             context.registerReceiver(
                 downloadCompleteReceiver,
                 IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                Context.RECEIVER_EXPORTED,
+                Context.RECEIVER_NOT_EXPORTED,
             )
         } else {
             context.registerReceiver(

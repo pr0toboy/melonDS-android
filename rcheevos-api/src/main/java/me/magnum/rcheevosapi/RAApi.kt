@@ -81,7 +81,9 @@ class RAApi(
     }
 
     suspend fun login(username: String, password: String): Result<Unit> {
-        return get<UserLoginDto>(
+        // Send credentials in the request body, not the URL query, so the password
+        // doesn't leak into HTTP proxy logs, server access logs, or crash reports.
+        return post<UserLoginDto>(
             mapOf(
                 PARAMETER_REQUEST to REQUEST_LOGIN,
                 PARAMETER_USER to username,

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+) backup / device-transfer rules. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Exclude the RetroAchievements auth file so the long-lived bearer
+             token can't be exfiltrated via adb backup or cloud backup. -->
+        <exclude domain="sharedpref" path="ra_auth.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="ra_auth.xml" />
+    </device-transfer>
+</data-extraction-rules>

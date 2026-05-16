@@ -18,6 +18,8 @@ import okhttp3.OkHttpClient
 import javax.inject.Named
 import javax.inject.Singleton
 
+private const val RA_AUTH_PREFS_FILE = "ra_auth"
+
 @Module
 @InstallIn(SingletonComponent::class)
 object RAModule {
@@ -37,8 +39,14 @@ object RAModule {
 
     @Provides
     @Singleton
-    fun provideRAUserAuthStore(sharedPreferences: SharedPreferences): RAUserAuthStore {
-        return AndroidRAUserAuthStore(sharedPreferences)
+    fun provideRAUserAuthStore(
+        @ApplicationContext context: Context,
+        defaultSharedPreferences: SharedPreferences,
+    ): RAUserAuthStore {
+        // Stored in a dedicated file so backup/device-transfer rules can exclude
+        // it without affecting the user's regular settings.
+        val authPrefs = context.getSharedPreferences(RA_AUTH_PREFS_FILE, Context.MODE_PRIVATE)
+        return AndroidRAUserAuthStore(authPrefs, defaultSharedPreferences)
     }
 
     @Provides

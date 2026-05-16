@@ -56,6 +56,10 @@ static const int64_t FRAME_DURATION_60FPS_NS = 16666666;
 static const int64_t FRAME_DURATION_1000FPS_NS = 1000000; // 1ms. Used as frame time when fast-forward is enabled
 ThreadSafePerformanceHintSession* performanceHintSession = nullptr;
 
+// Cached on first presentFrame() so the 60Hz hot path skips GetObjectClass/GetMethodID.
+// The wrapper class lives in app code and isn't unloaded for the process lifetime.
+static jmethodID cachedRenderFrameMethodId = nullptr;
+
 extern "C"
 {
 JNIEXPORT void JNICALL
@@ -251,8 +255,12 @@ Java_me_magnum_melonds_MelonEmulator_startEmulation(JNIEnv* env, jobject thiz)
 JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MelonEmulator_presentFrame(JNIEnv* env, jobject thiz, jlong deadlineNs, jobject renderFrameCallback)
 {
-    jclass presentFrameWrapperClass = env->GetObjectClass(renderFrameCallback);
-    jmethodID renderFrameMethodId = env->GetMethodID(presentFrameWrapperClass, "renderFrame", "(ZI)V");
+    if (cachedRenderFrameMethodId == nullptr) {
+        jclass presentFrameWrapperClass = env->GetObjectClass(renderFrameCallback);
+        cachedRenderFrameMethodId = env->GetMethodID(presentFrameWrapperClass, "renderFrame", "(ZI)V");
+        env->DeleteLocalRef(presentFrameWrapperClass);
+    }
+    jmethodID renderFrameMethodId = cachedRenderFrameMethodId;
 
     std::optional<std::chrono::time_point<std::chrono::steady_clock>> deadlineTime;
     if (deadlineNs > 0)
@@ -469,6 +477,7 @@ Java_me_magnum_melonds_MelonEmulator_stopEmulation(JNIEnv* env, jobject thiz)
     env->DeleteGlobalRef(globalCameraManager);
 
     globalCameraManager = nullptr;
+    cachedRenderFrameMethodId = nullptr;
 
     delete androidCameraHandler;
 }

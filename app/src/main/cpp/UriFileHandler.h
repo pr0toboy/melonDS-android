@@ -10,6 +10,8 @@ class UriFileHandler : public MelonDSAndroid::AndroidFileHandler {
 private:
     JniEnvHandler* jniEnvHandler;
     jobject uriFileHandler;
+    // Cached method ID — open() is called from JIT/cart streaming and save state paths.
+    jmethodID openMethodId;
 
 public:
     UriFileHandler(JniEnvHandler* jniEnvHandler, jobject uriFileHandler);

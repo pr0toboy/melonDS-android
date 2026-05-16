@@ -7,6 +7,11 @@ UriFileHandler::UriFileHandler(JniEnvHandler* jniEnvHandler, jobject uriFileHand
 {
     this->jniEnvHandler = jniEnvHandler;
     this->uriFileHandler = uriFileHandler;
+
+    JNIEnv* env = jniEnvHandler->getCurrentThreadEnv();
+    jclass handlerClass = env->GetObjectClass(uriFileHandler);
+    this->openMethodId = env->GetMethodID(handlerClass, "open", "(Ljava/lang/String;Ljava/lang/String;)I");
+    env->DeleteLocalRef(handlerClass);
 }
 
 FILE* UriFileHandler::open(const char* path, FileMode mode)
@@ -15,9 +20,9 @@ FILE* UriFileHandler::open(const char* path, FileMode mode)
 
     jstring pathString = env->NewStringUTF(path);
     jstring modeString = env->NewStringUTF(getAccessMode(mode, false).c_str());
-    jclass handlerClass = env->GetObjectClass(this->uriFileHandler);
-    jmethodID openMethod = env->GetMethodID(handlerClass, "open", "(Ljava/lang/String;Ljava/lang/String;)I");
-    jint fileDescriptor = env->CallIntMethod(this->uriFileHandler, openMethod, pathString, modeString);
+    jint fileDescriptor = env->CallIntMethod(this->uriFileHandler, this->openMethodId, pathString, modeString);
+    env->DeleteLocalRef(pathString);
+    env->DeleteLocalRef(modeString);
 
     if (fileDescriptor == -1) {
         return nullptr;

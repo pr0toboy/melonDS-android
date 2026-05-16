@@ -14,6 +14,12 @@ private:
 
     JniEnvHandler* jniEnvHandler;
     jobject cameraManager;
+    // Cached JNI handles — captureFrame() runs on the emu thread at game capture rate (~15-30 Hz).
+    jmethodID startCameraMethodId;
+    jmethodID stopCameraMethodId;
+    jmethodID captureFrameMethodId;
+    // Reusable byte buffer so we don't allocate/free a jbyteArray per captured frame.
+    jbyteArray captureBuffer;
 
 public:
     MelonDSAndroidCameraHandler(JniEnvHandler* jniEnvHandler, jobject cameraManager);

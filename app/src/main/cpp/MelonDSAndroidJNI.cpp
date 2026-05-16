@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <cstdlib>
+#include <thread>
 #include <time.h>
 #include <MelonDS.h>
 #include <MelonDSAudio.h>
@@ -351,8 +352,11 @@ Java_me_magnum_melonds_MelonEmulator_resetEmulation(JNIEnv* env, jobject thiz) {
             Java_me_magnum_melonds_MelonEmulator_pauseEmulation(env, thiz);
         }
 
-        // Make sure that the thread is really paused to avoid data corruption
-        while (!isThreadReallyPaused);
+        // Make sure that the thread is really paused to avoid data corruption.
+        // Yield so the emu thread can be scheduled to reach the paused state
+        // instead of pinning this CPU at 100% spinning on an atomic load.
+        while (!isThreadReallyPaused)
+            std::this_thread::yield();
         MelonDSAndroid::reset();
         Java_me_magnum_melonds_MelonEmulator_resumeEmulation(env, thiz);
     } else {
@@ -403,8 +407,11 @@ Java_me_magnum_melonds_MelonEmulator_loadRewindState(JNIEnv* env, jobject thiz, 
         jobject screenshotBuffer = env->GetObjectField(rewindSaveState, screenshotBufferField);
         jint frame = (int) env->GetIntField(rewindSaveState, frameField);
 
-        // Make sure that the thread is really paused to avoid data corruption
-        while (!isThreadReallyPaused);
+        // Make sure that the thread is really paused to avoid data corruption.
+        // Yield so the emu thread can be scheduled to reach the paused state
+        // instead of pinning this CPU at 100% spinning on an atomic load.
+        while (!isThreadReallyPaused)
+            std::this_thread::yield();
 
         melonDS::RewindSaveState state = melonDS::RewindSaveState {
             .buffer = (u8*) env->GetDirectBufferAddress(buffer),

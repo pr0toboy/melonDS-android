@@ -396,14 +396,16 @@ namespace Platform
         }
         else
         {
-            timespec timeout {
-                .tv_sec = 0,
-                .tv_nsec = timeout_ms * 1000000
-            };
+            // pthread_cond_timedwait takes an ABSOLUTE deadline (CLOCK_REALTIME by default).
+            timespec deadline;
+            clock_gettime(CLOCK_REALTIME, &deadline);
+            int64_t nsec = (int64_t) deadline.tv_nsec + (int64_t) timeout_ms * 1000000LL;
+            deadline.tv_sec += nsec / 1000000000LL;
+            deadline.tv_nsec = nsec % 1000000000LL;
 
             int waitResult = 0;
             while (semaphore->val == 0 && waitResult == 0)
-                waitResult = pthread_cond_timedwait(&semaphore->cond, &semaphore->mutex, &timeout);
+                waitResult = pthread_cond_timedwait(&semaphore->cond, &semaphore->mutex, &deadline);
 
             if (waitResult == 0)
             {
@@ -416,6 +418,7 @@ namespace Platform
             }
         }
 
+        pthread_mutex_unlock(&semaphore->mutex);
         return result;
     }
 

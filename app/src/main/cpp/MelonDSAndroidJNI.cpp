@@ -92,7 +92,7 @@ Java_me_magnum_melonds_MelonEmulator_setupCheats(JNIEnv* env, jobject thiz, jobj
     for (int i = 0; i < cheatCount; ++i) {
         jobject cheat = env->GetObjectArrayElement(cheats, i);
         jstring code = (jstring) env->GetObjectField(cheat, codeField);
-        const char* codeStringPtr = env->GetStringUTFChars(code, JNI_FALSE);
+        const char* codeStringPtr = env->GetStringUTFChars(code, nullptr);
         std::string codeString = codeStringPtr;
         // Since each part of a cheat code has 8 characters (4 bytes), we can add 1 to the length (to ensure that each part has a matching space separator) and divide by 9
         // (part length + space separator) to calculate the total number of parts in the cheat
@@ -162,12 +162,9 @@ Java_me_magnum_melonds_MelonEmulator_setupAchievements(JNIEnv* env, jobject thiz
 
     if (richPresenceScript != nullptr)
     {
-        jboolean isStringCopy;
-        const char* richPresenceString = env->GetStringUTFChars(richPresenceScript, &isStringCopy);
+        const char* richPresenceString = env->GetStringUTFChars(richPresenceScript, nullptr);
         richPresence = richPresenceString;
-
-        if (isStringCopy)
-            env->ReleaseStringUTFChars(richPresenceScript, richPresenceString);
+        env->ReleaseStringUTFChars(richPresenceScript, richPresenceString);
     }
 
     MelonDSAndroid::setupAchievements(internalAchievements, internalLeaderboards, richPresence);
@@ -212,22 +209,19 @@ Java_me_magnum_melonds_MelonEmulator_getRuntimeAchievements(JNIEnv* env, jobject
 JNIEXPORT jint JNICALL
 Java_me_magnum_melonds_MelonEmulator_loadRomInternal(JNIEnv* env, jobject thiz, jstring romPath, jstring sramPath, jint gbaSlotType, jstring gbaRomPath, jstring gbaSramPath)
 {
-    jboolean isCopy = JNI_FALSE;
-    const char* rom = romPath == nullptr ? nullptr : env->GetStringUTFChars(romPath, &isCopy);
-    const char* sram = sramPath == nullptr ? nullptr : env->GetStringUTFChars(sramPath, &isCopy);
-    const char* gbaRom = gbaRomPath == nullptr ? nullptr : env->GetStringUTFChars(gbaRomPath, &isCopy);
-    const char* gbaSram = gbaSramPath == nullptr ? nullptr : env->GetStringUTFChars(gbaSramPath, &isCopy);
+    const char* rom = romPath == nullptr ? nullptr : env->GetStringUTFChars(romPath, nullptr);
+    const char* sram = sramPath == nullptr ? nullptr : env->GetStringUTFChars(sramPath, nullptr);
+    const char* gbaRom = gbaRomPath == nullptr ? nullptr : env->GetStringUTFChars(gbaRomPath, nullptr);
+    const char* gbaSram = gbaSramPath == nullptr ? nullptr : env->GetStringUTFChars(gbaSramPath, nullptr);
 
     MelonDSAndroid::RomGbaSlotConfig* gbaSlotConfig = buildGbaSlotConfig((GbaSlotType) gbaSlotType, gbaRom, gbaSram);
     int result = MelonDSAndroid::loadRom(rom, sram, gbaSlotConfig);
     delete gbaSlotConfig;
 
-    if (isCopy == JNI_TRUE) {
-        if (romPath) env->ReleaseStringUTFChars(romPath, rom);
-        if (sramPath) env->ReleaseStringUTFChars(sramPath, sram);
-        if (gbaRomPath) env->ReleaseStringUTFChars(gbaRomPath, gbaRom);
-        if (gbaSramPath) env->ReleaseStringUTFChars(gbaSramPath, gbaSram);
-    }
+    if (rom) env->ReleaseStringUTFChars(romPath, rom);
+    if (sram) env->ReleaseStringUTFChars(sramPath, sram);
+    if (gbaRom) env->ReleaseStringUTFChars(gbaRomPath, gbaRom);
+    if (gbaSram) env->ReleaseStringUTFChars(gbaSramPath, gbaSram);
 
     return result;
 }
@@ -362,15 +356,19 @@ Java_me_magnum_melonds_MelonEmulator_resetEmulation(JNIEnv* env, jobject thiz) {
 JNIEXPORT jboolean JNICALL
 Java_me_magnum_melonds_MelonEmulator_saveStateInternal(JNIEnv* env, jobject thiz, jstring path)
 {
-    const char* saveStatePath = path == nullptr ? nullptr : env->GetStringUTFChars(path, JNI_FALSE);
-    return MelonDSAndroid::saveState(saveStatePath);
+    const char* saveStatePath = path == nullptr ? nullptr : env->GetStringUTFChars(path, nullptr);
+    jboolean result = MelonDSAndroid::saveState(saveStatePath);
+    if (saveStatePath) env->ReleaseStringUTFChars(path, saveStatePath);
+    return result;
 }
 
 JNIEXPORT jboolean JNICALL
 Java_me_magnum_melonds_MelonEmulator_loadStateInternal(JNIEnv* env, jobject thiz, jstring path)
 {
-    const char* saveStatePath = path == nullptr ? nullptr : env->GetStringUTFChars(path, JNI_FALSE);
-    return MelonDSAndroid::loadState(saveStatePath);
+    const char* saveStatePath = path == nullptr ? nullptr : env->GetStringUTFChars(path, nullptr);
+    jboolean result = MelonDSAndroid::loadState(saveStatePath);
+    if (saveStatePath) env->ReleaseStringUTFChars(path, saveStatePath);
+    return result;
 }
 
 JNIEXPORT jboolean JNICALL

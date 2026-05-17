@@ -133,8 +133,12 @@ bool RetroAchievementsManager::DoSavestate(Savestate* savestate)
     }
     else if (savestate->Error)
     {
-        // RCHV section was not found
-        return false;
+        // RCHV section not found — this happens with save states produced by
+        // upstream/desktop melonDS, which doesn't embed RetroAchievements
+        // progress. Treat as benign: clear the error so the rest of the load
+        // can proceed; rcheevos runtime state stays as it was before the load.
+        savestate->Error = false;
+        return true;
     }
     else
     {
